@@ -84,6 +84,7 @@ hardware/mobile_base/      frame CAD (STEP) and measured robot geometry
 hardware/base_interface/   KiCad perfboard for the MCU, motor driver, IMU and power
 firmware/base_controller/  STM32CubeMX project with FreeRTOS and micro-ROS
 software/ros_pkgs/         ROS 2 packages
+software/tracking_eval/    multi-sensor tracking evaluation, real A/B analysis and model export
 software/contracts/        JSON schemas shared with the phone app and the dashboard
 software/patches/          patches for upstream ROS packages
 ```
@@ -94,10 +95,12 @@ software/patches/          patches for upstream ROS packages
 | `mr_base` | wheel odometry, `odom` to `base_footprint` TF, IMU covariance |
 | `mr_bringup` | launch files and config for camera, teleop, `twist_mux`, EKF, LiDAR, SLAM |
 | `mr_aruco` | marker tracking filter, person following, alignment to fixed markers |
+| `mr_person` | multi-sensor EKF person tracking (ArUco + YOLO/OSNet ReID + 2D LiDAR legs), trained 6-feature identity classifier, feedforward follow |
+| `mr_gazebo` | Gazebo Harmonic house and tracking worlds, robot model, ROS-Gz bridges, Nav2 test maps |
 | `mr_mission` | trip state for the app, turns following on and off, battery estimate |
 | `mr_phone_bridge` | WebSocket gateway for the phone app, plus a mock that runs without ROS |
 | `mr_care_telemetry` | writes status and events to Firebase RTDB, with an offline queue |
-| `mr_msgs`, `mr_aruco_msgs`, `mr_care_msgs` | messages and actions |
+| `mr_msgs`, `mr_aruco_msgs`, `mr_person_msgs`, `mr_care_msgs` | messages and actions |
 
 ## Getting started
 

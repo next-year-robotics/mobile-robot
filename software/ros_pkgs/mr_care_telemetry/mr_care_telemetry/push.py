@@ -37,6 +37,16 @@ def josa_ro(word: str) -> str:
     return '로' if jong in (0, 8) else '으로'
 
 
+def josa_eul(word: str) -> str:
+    """'을/를'. 받침이 있으면 '을'. 한글이 아니면 '을(를)'."""
+    if not word:
+        return '을'
+    c = ord(word[-1])
+    if not 0xAC00 <= c <= 0xD7A3:
+        return '을(를)'
+    return '을' if (c - 0xAC00) % 28 else '를'
+
+
 def trip_start_text(senior: str, to_label: str) -> tuple[str, str]:
     return '외출 시작', f'{senior}께서 {to_label}{josa_ro(to_label)} 외출을 시작하셨어요.'
 
@@ -45,7 +55,7 @@ def sos_text(senior: str, reason: str) -> tuple[str, str]:
     if reason == 'manual':
         body = f'{senior}께서 도움을 요청하셨어요. 눌러서 위치를 확인하세요.'
     elif reason == 'tracking_lost':
-        body = f'로봇이 {senior}을 놓쳤어요. 눌러서 위치를 확인하세요.'
+        body = f'로봇이 {senior}{josa_eul(senior)} 놓쳤어요. 눌러서 위치를 확인하세요.'
     else:
         body = f'{senior} 곁의 로봇에 SOS가 발생했어요. 눌러서 위치를 확인하세요.'
     return 'SOS 긴급 알림', body

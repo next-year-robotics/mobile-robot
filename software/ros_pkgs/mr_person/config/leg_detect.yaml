@@ -1,0 +1,14 @@
+leg_detect:
+  ros__parameters:
+    output_frame: base_footprint
+    laser_x_m: 0.018
+    laser_y_m: -0.004
+    laser_yaw_rad: 3.097959422
+    use_tf: true
+    min_range_m: 0.35
+    max_range_m: 4.50
+    min_leg_width_m: 0.045
+    max_leg_width_m: 0.26
+    min_pair_spacing_m: 0.10
+    max_pair_spacing_m: 0.52
+    emit_single_legs: true

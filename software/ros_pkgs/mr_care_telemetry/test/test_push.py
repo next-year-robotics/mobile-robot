@@ -33,6 +33,8 @@ def test_text():
     assert josa_ro('시장') == '으로' and josa_ro('마트') == '로' and josa_ro('서울') == '로'
     assert trip_start_text('아버지', '시장') == ('외출 시작', '아버지께서 시장으로 외출을 시작하셨어요.')
     assert sos_text('어르신', 'manual')[1].startswith('어르신께서 도움을 요청하셨어요')
+    assert sos_text('어머니', 'tracking_lost')[1].startswith('로봇이 어머니를 놓쳤어요')
+    assert sos_text('어르신', 'tracking_lost')[1].startswith('로봇이 어르신을 놓쳤어요')
 
 
 def test_delivers_to_guardians_with_access_and_drops_dead_tokens():

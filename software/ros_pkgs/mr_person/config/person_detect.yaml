@@ -1,0 +1,15 @@
+person_detect:
+  ros__parameters:
+    det_model_path: ""
+    reid_model_path: ""
+    pose_model_path: ""
+    imgsz: 320
+    conf_thresh: 0.35
+    num_threads: 4
+    schedule_mode: adaptive
+    active_hz: 10.0
+    gallery_refresh_hz: 2.0
+    aruco_fresh_s: 0.4
+    mask_aruco: true
+    cam_z_m: 0.435
+    cam_pitch_rad: 0.1152  # P0 실측 +6.6 deg (2026-11-29)

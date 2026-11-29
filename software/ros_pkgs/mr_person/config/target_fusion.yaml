@@ -1,0 +1,13 @@
+target_fusion:
+  ros__parameters:
+    target_marker_id: 0
+    output_frame: base_footprint
+    pnp_translation_scale: 0.960729786
+    camera_origin_xyz_m: [0.250, 0.000, 0.435]
+    rate_hz: 20.0
+    classifier_params_path: ""
+    use_person: true
+    use_lidar: true
+    search_virtual_range_m: 1.1
+    max_search_s: 10.0
+    reacquire_consecutive_frames: 5

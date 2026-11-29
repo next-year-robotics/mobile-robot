@@ -1,0 +1,44 @@
+# ros_gz_bridge — Gazebo가 실물 하드웨어 노드 자리에 내는 토픽.
+# 이름은 실물 스택이 듣는 그대로다: mr_base(/odom · /imu/data), sllidar(/scan), usb_cam(/camera/*).
+# 바퀴 TF(odom → base_footprint)는 건너오지 않는다. 실물처럼 EKF(ekf.yaml)가 낸다.
+- ros_topic_name: /clock
+  gz_topic_name: /clock
+  ros_type_name: rosgraph_msgs/msg/Clock
+  gz_type_name: gz.msgs.Clock
+  direction: GZ_TO_ROS
+# /cmd_vel(twist_mux 출력)은 cmd_watchdog을 거쳐 /sim/cmd_vel로 온다(실물 MCU 워치독 자리)
+- ros_topic_name: /sim/cmd_vel
+  gz_topic_name: /model/maknae/cmd_vel
+  ros_type_name: geometry_msgs/msg/TwistStamped
+  gz_type_name: gz.msgs.Twist
+  direction: ROS_TO_GZ
+- ros_topic_name: /odom
+  gz_topic_name: /model/maknae/odometry
+  ros_type_name: nav_msgs/msg/Odometry
+  gz_type_name: gz.msgs.Odometry
+  direction: GZ_TO_ROS
+- ros_topic_name: /joint_states
+  gz_topic_name: /world/house/model/maknae/joint_state
+  ros_type_name: sensor_msgs/msg/JointState
+  gz_type_name: gz.msgs.Model
+  direction: GZ_TO_ROS
+- ros_topic_name: /scan
+  gz_topic_name: /scan
+  ros_type_name: sensor_msgs/msg/LaserScan
+  gz_type_name: gz.msgs.LaserScan
+  direction: GZ_TO_ROS
+- ros_topic_name: /imu/data
+  gz_topic_name: /imu
+  ros_type_name: sensor_msgs/msg/Imu
+  gz_type_name: gz.msgs.IMU
+  direction: GZ_TO_ROS
+- ros_topic_name: /camera/image_raw
+  gz_topic_name: /camera/image
+  ros_type_name: sensor_msgs/msg/Image
+  gz_type_name: gz.msgs.Image
+  direction: GZ_TO_ROS
+- ros_topic_name: /camera/camera_info
+  gz_topic_name: /camera/camera_info
+  ros_type_name: sensor_msgs/msg/CameraInfo
+  gz_type_name: gz.msgs.CameraInfo
+  direction: GZ_TO_ROS

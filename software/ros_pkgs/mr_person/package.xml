@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://relaxng.org/ns/structure/1.0"?>
+<package format="3">
+  <name>mr_person</name>
+  <version>0.1.0</version>
+  <description>아루코 + 사람 검출·재식별 + 2D 라이다 다리 다중센서 칼만 퓨전 추종 패키지.</description>
+  <maintainer email="seongho06@khu.ac.kr">emjdp</maintainer>
+  <license>Apache-2.0</license>
+
+  <depend>rclpy</depend>
+  <depend>std_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <depend>nav_msgs</depend>
+  <depend>tf2_ros</depend>
+  <depend>cv_bridge</depend>
+  <depend>aruco_opencv_msgs</depend>
+  <depend>mr_aruco</depend>
+  <depend>mr_aruco_msgs</depend>
+  <depend>mr_person_msgs</depend>
+
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>
