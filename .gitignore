@@ -31,6 +31,9 @@ hardware/mobile_base/cad/.*.step.glb
 # Local development artifacts
 /.vscode/
 tmp/
+.pytest_cache/
+*.egg-info/
+software/whole_body_control/outputs/
 
 # KiCad per-user and backup files
 *.kicad_prl

@@ -1,0 +1,92 @@
+# Maknae Whole-Body Control configuration
+# Hardware parameters match real robot measurements:
+#   - hardware/mobile_base/robot_params.yaml
+#   - firmware/base_controller/App/Inc/base_config.h & app_config.h
+#   - SO-101 follower arm with 12V Feetech STS3215 servos
+
+robot:
+  wheel_radius_m: 0.050
+  # Physical CAD/URDF wheel track (used in MuJoCo physics); real firmware uses
+  # ground-calibrated 0.30912 m inside MCU for /cmd_vel -> wheel tps scaling.
+  wheel_separation_m: 0.264
+  # STM32 firmware cap: VEL_TARGET_MAX_TPS=6000 @ 2475.5 ticks/rev -> 15.23 rad/s -> 0.761 m/s
+  max_wheel_speed_mps: 0.76
+  max_base_vx_mps: 0.35
+  max_base_wz_radps: 1.00
+  max_base_ax_mps2: 0.80
+  max_base_awz_radps2: 2.50
+
+  # JGB37-520 12V geared drive motors (realistic wheel torque limit in Nm)
+  wheel_torque_limit_nm: 3.5
+  wheel_velocity_kv: 6.0
+
+  # SO-101 5-DOF arm + 1-DOF gripper (Feetech STS3215 @ 12V)
+  arm_joints:
+    - arm_shoulder_pan
+    - arm_shoulder_lift
+    - arm_elbow_flex
+    - arm_wrist_flex
+    - arm_wrist_roll
+  gripper_joint: arm_gripper
+
+  # Safe continuous/operating torque limits for STS3215 servos (peak stall ~2.9 Nm,
+  # safe continuous operating torque ~1.5-1.8 Nm to avoid thermal/overcurrent trip)
+  arm_torque_limit_nm: [1.8, 1.8, 1.8, 1.5, 1.2]
+  gripper_torque_limit_nm: 2.4
+  arm_kp: [28.0, 28.0, 28.0, 22.0, 18.0]
+  arm_kv: [2.2, 2.2, 2.2, 1.8, 1.2]
+  gripper_kp: 28.0
+  gripper_kv: 2.0
+
+  arm_max_vel_radps: [1.5, 1.4, 1.5, 1.8, 2.2]
+  arm_max_acc_radps2: [6.0, 6.0, 6.0, 8.0, 10.0]
+  arm_limit_margin_rad: 0.05
+
+  # Joint-space home & collinear horizontal-tension bracing posture (shoulder/elbow/wrist aligned at z~0.56m)
+  arm_home_q: [0.0, -0.55, 0.90, -0.35, 0.0]
+  arm_pull_brace_q: [0.0, 1.38, -1.18, -0.20, 0.0]
+  gripper_open_q: 1.05
+  gripper_close_q: -0.14
+
+control:
+  control_dt_s: 0.02        # 50 Hz whole-body control loop (matches real Pi 5 + servo bus)
+  sim_dt_s: 0.002           # 500 Hz MuJoCo physics (10 substeps per control tick)
+
+  # Velocity-resolved QP Whole-Body Controller weights
+  wbc:
+    ee_pos_gain: 6.0
+    ee_rot_gain: 4.5
+    max_ee_lin_vel_mps: 0.25
+    max_ee_ang_vel_radps: 1.0
+    ee_pos_weight: [400.0, 400.0, 400.0]
+    ee_rot_weight: [45.0, 45.0, 45.0]
+    posture_kp: 1.8
+    posture_weight: [2.0, 2.0, 2.0, 1.5, 1.0]
+    base_reg_weight: [0.5, 1.2]
+    arm_reg_weight: [0.25, 0.35, 0.35, 0.25, 0.15]
+    smooth_weight_base: [0.35, 0.6]
+    smooth_weight_arm: [0.15, 0.15, 0.15, 0.12, 0.10]
+    # Load-adaptive base-takeover when pulling heavy resistance
+    pull_mode_base_reg: [0.04, 1.5]
+    pull_mode_posture_weight: [8.0, 14.0, 14.0, 8.0, 4.0]
+    torque_warn_ratio: 0.60
+    torque_boost_scale: 4.0
+    # Admittance compliance gains (yield gently to lateral/vertical binding forces)
+    admittance_enabled: true
+    admittance_lat_gain: 0.004
+    admittance_vert_gain: 0.006
+    # Joint position command anti-windup cap relative to measured q_arm
+    max_pos_cmd_lead_rad: 0.18
+
+drawer_task:
+  # Heavy drawer resistance (exceeds stationary SO-101 arm pull capability & stroke)
+  drawer_frictionloss_n: 16.0
+  drawer_damping_ns_per_m: 14.0
+  drawer_mass_kg: 4.5
+  drawer_max_open_m: 0.34
+  target_open_m: 0.28
+  cabinet_x_m: 1.40
+  cabinet_y_m: 0.00
+  robot_init_x_m: 0.30
+  robot_init_y_m: 0.00
+  robot_init_yaw_rad: 0.00

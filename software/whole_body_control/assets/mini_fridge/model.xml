@@ -1,0 +1,247 @@
+<mujoco model="mini_fridge">
+  <!--
+    Compact 46-50L mini-fridge modeled from real external & internal specs:
+      Width (Y):  472 mm  (y in [-0.236, +0.236])
+      Height (Z): 492 mm  (z in [0.000, +0.492], resting on 4 leveling feet)
+      Depth (X):  450 mm  (x in [-0.225, +0.225])
+    Canonical frame (UP_POSZ_FORWARD_POSX_RIGHT_NEGY):
+      +Z up (base feet flush at z=0.000), +X front (door faces +X),
+      +Y viewer's right when looking at +X face, -Y viewer's left.
+    Right-hand hinge (viewer's right = +Y):
+      Hinge at (x=+0.214, y=+0.226), axis="0 0 1", range="0 1.85" rad (0..106 deg).
+      Positive hinge angle swings the door OUTWARD (+X) and to viewer's RIGHT (+Y).
+    Top recessed pocket handle:
+      Open top-facing groove along the top edge of the door (z: 0.456 -> 0.492,
+      slot x: 0.186 -> 0.214 [28 mm wide], front catch lip x: 0.214 -> 0.225 [11 mm])
+      so an SO-101 finger can hook inside and break the magnetic gasket seal.
+    Root body has zero transform and no freejoint (mount via MjSpec.attach).
+  -->
+  <compiler angle="radian" autolimits="true"/>
+
+  <default>
+    <default class="mini_fridge">
+      <default class="visual">
+        <geom group="2" contype="0" conaffinity="0" density="0" mass="0"/>
+      </default>
+      <default class="collision">
+        <geom group="3" contype="1" conaffinity="1" condim="4"
+              friction="0.9 0.02 0.002" solref="0.004 1"
+              solimp="0.95 0.99 0.001" rgba="0.20 0.75 0.35 0.45"/>
+      </default>
+    </default>
+  </default>
+
+  <asset>
+    <material name="fridge_enamel_white" rgba="0.86 0.88 0.91 1.0"
+              roughness="0.32" metallic="0.08"/>
+    <material name="fridge_liner_white" rgba="0.80 0.83 0.86 1.0"
+              roughness="0.45" metallic="0.0"/>
+    <material name="fridge_handle_trim" rgba="0.56 0.59 0.64 1.0"
+              roughness="0.42" metallic="0.08"/>
+    <material name="fridge_gasket_grey" rgba="0.32 0.34 0.38 1.0"
+              roughness="0.75" metallic="0.0"/>
+    <material name="fridge_foot_rubber" rgba="0.14 0.14 0.16 1.0"
+              roughness="0.85" metallic="0.0"/>
+    <material name="fridge_shelf_wire" rgba="0.76 0.78 0.80 1.0"
+              roughness="0.35" metallic="0.75"/>
+    <material name="fridge_chiller_white" rgba="0.96 0.97 0.98 1.0"
+              roughness="0.35" metallic="0.0"/>
+  </asset>
+
+  <worldbody>
+    <!-- Root cabinet body: 450 mm (X) x 472 mm (Y) x 492 mm (Z) -->
+    <body name="mini_fridge" childclass="mini_fridge">
+      <!-- 4 Rubber leveling feet (z: 0.000 -> 0.014) -->
+      <geom name="foot_fl_vis" class="visual" type="cylinder"
+            pos="0.155 -0.190 0.007" size="0.018 0.007" material="fridge_foot_rubber"/>
+      <geom name="foot_fl_col" class="collision" type="cylinder"
+            pos="0.155 -0.190 0.007" size="0.018 0.007" mass="0.08"
+            friction="1.1 0.02 0.002" rgba="0.20 0.75 0.35 0.50"/>
+
+      <geom name="foot_fr_vis" class="visual" type="cylinder"
+            pos="0.155 0.190 0.007" size="0.018 0.007" material="fridge_foot_rubber"/>
+      <geom name="foot_fr_col" class="collision" type="cylinder"
+            pos="0.155 0.190 0.007" size="0.018 0.007" mass="0.08"
+            friction="1.1 0.02 0.002" rgba="0.20 0.75 0.35 0.50"/>
+
+      <geom name="foot_rl_vis" class="visual" type="cylinder"
+            pos="-0.185 -0.190 0.007" size="0.018 0.007" material="fridge_foot_rubber"/>
+      <geom name="foot_rl_col" class="collision" type="cylinder"
+            pos="-0.185 -0.190 0.007" size="0.018 0.007" mass="0.08"
+            friction="1.1 0.02 0.002" rgba="0.20 0.75 0.35 0.50"/>
+
+      <geom name="foot_rr_vis" class="visual" type="cylinder"
+            pos="-0.185 0.190 0.007" size="0.018 0.007" material="fridge_foot_rubber"/>
+      <geom name="foot_rr_col" class="collision" type="cylinder"
+            pos="-0.185 0.190 0.007" size="0.018 0.007" mass="0.08"
+            friction="1.1 0.02 0.002" rgba="0.20 0.75 0.35 0.50"/>
+
+      <!-- Hollow carcass walls (x: -0.225 -> +0.175, y: -0.236 -> +0.236, z: 0.014 -> 0.492) -->
+      <!-- Bottom compressor base slab (heavy, lowers CoM just like real compressor!) -->
+      <geom name="carcass_bottom_vis" class="visual" type="box"
+            pos="-0.025 0.0 0.044" size="0.200 0.236 0.030" material="fridge_enamel_white"/>
+      <geom name="carcass_bottom_col" class="collision" type="box"
+            pos="-0.025 0.0 0.044" size="0.200 0.236 0.030" mass="5.80"
+            rgba="0.20 0.75 0.35 0.45"/>
+
+      <!-- Compressor step at rear bottom inside cavity (realistic interior shape) -->
+      <geom name="compressor_step_vis" class="visual" type="box"
+            pos="-0.135 0.0 0.124" size="0.090 0.200 0.050" material="fridge_liner_white"/>
+      <geom name="compressor_step_col" class="collision" type="box"
+            pos="-0.135 0.0 0.124" size="0.090 0.200 0.050" mass="2.50"
+            rgba="0.20 0.75 0.35 0.45"/>
+
+      <!-- Top slab (z: 0.456 -> 0.492, ends at x=+0.175 so door top pocket sits cleanly ahead) -->
+      <geom name="carcass_top_vis" class="visual" type="box"
+            pos="-0.025 0.0 0.474" size="0.200 0.236 0.018" material="fridge_enamel_white"/>
+      <geom name="carcass_top_col" class="collision" type="box"
+            pos="-0.025 0.0 0.474" size="0.200 0.236 0.018" mass="1.40"
+            rgba="0.25 0.55 0.90 0.45"/>
+
+      <!-- Back wall (x: -0.225 -> -0.185, z: 0.074 -> 0.456) -->
+      <geom name="carcass_back_vis" class="visual" type="box"
+            pos="-0.205 0.0 0.265" size="0.020 0.236 0.191" material="fridge_enamel_white"/>
+      <geom name="carcass_back_col" class="collision" type="box"
+            pos="-0.205 0.0 0.265" size="0.020 0.236 0.191" mass="1.80"
+            rgba="0.25 0.55 0.90 0.45"/>
+
+      <!-- Viewer's left side wall (-Y: y in [-0.236, -0.200], z: 0.074 -> 0.456) -->
+      <geom name="carcass_left_wall_vis" class="visual" type="box"
+            pos="-0.005 -0.218 0.265" size="0.180 0.018 0.191" material="fridge_enamel_white"/>
+      <geom name="carcass_left_wall_col" class="collision" type="box"
+            pos="-0.005 -0.218 0.265" size="0.180 0.018 0.191" mass="1.15"
+            rgba="0.25 0.55 0.90 0.45"/>
+
+      <!-- Viewer's right side wall (+Y: y in [+0.200, +0.236], z: 0.074 -> 0.456) -->
+      <geom name="carcass_right_wall_vis" class="visual" type="box"
+            pos="-0.005 0.218 0.265" size="0.180 0.018 0.191" material="fridge_enamel_white"/>
+      <geom name="carcass_right_wall_col" class="collision" type="box"
+            pos="-0.005 0.218 0.265" size="0.180 0.018 0.191" mass="1.15"
+            rgba="0.25 0.55 0.90 0.45"/>
+
+      <!-- Interior chiller box (top-right inside, matching spec image 2) -->
+      <geom name="chiller_box_vis" class="visual" type="box"
+            pos="-0.045 0.095 0.405" size="0.115 0.098 0.048" material="fridge_chiller_white"/>
+      <geom name="chiller_box_col" class="collision" type="box"
+            pos="-0.045 0.095 0.405" size="0.115 0.098 0.048" mass="0.35"
+            rgba="0.25 0.55 0.90 0.40"/>
+
+      <!-- Interior wire shelf (mid height z=0.250) -->
+      <geom name="interior_shelf_vis" class="visual" type="box"
+            pos="-0.025 0.0 0.250" size="0.145 0.196 0.005" material="fridge_shelf_wire"/>
+      <geom name="interior_shelf_col" class="collision" type="box"
+            pos="-0.025 0.0 0.250" size="0.145 0.196 0.005" mass="0.20"
+            rgba="0.25 0.55 0.90 0.40"/>
+
+      <!-- Top right hinge bracket cap (viewer's right = +Y) -->
+      <geom name="top_hinge_bracket_vis" class="visual" type="box"
+            pos="0.186 0.212 0.487" size="0.028 0.024 0.005" material="fridge_handle_trim"/>
+      <geom name="top_hinge_bracket_col" class="collision" type="box"
+            pos="0.186 0.212 0.487" size="0.028 0.024 0.005" mass="0.05"
+            rgba="0.25 0.55 0.90 0.45"/>
+
+      <!-- Interior affordance site -->
+      <site name="fridge_interior_site" group="4" type="box"
+            pos="-0.015 0.0 0.265" size="0.155 0.185 0.175"
+            rgba="0.15 0.80 0.85 0.25"/>
+
+      <!--
+        Articulated right-hinged door (hinge at x=+0.214, y=+0.224, z=0.250).
+        Local coordinates inside door body:
+          hinge = (0, 0, 0) -> corresponds to world (0.214, +0.224, 0.250)
+          door left edge (-Y) = y_local = -0.458 m
+          door right edge (+Y) = y_local = +0.012 m
+          door back (gasket) = x_local = -0.036 m (world x = 0.178)
+          door front face = x_local = +0.011 m (world x = 0.225)
+          door bottom = z_local = -0.236 m (world z = 0.014)
+          door top = z_local = +0.242 m (world z = 0.492)
+      -->
+      <body name="fridge_door" pos="0.214 0.224 0.250">
+        <joint name="door_hinge" type="hinge" axis="0 0 1"
+               range="0.0 1.85" limited="true"
+               damping="0.45" frictionloss="0.40" armature="0.02"
+               solreflimit="0.005 1"/>
+
+        <!-- Main lower door slab (z_world: 0.016 -> 0.452, full width y_local: -0.458 -> +0.012) -->
+        <geom name="door_lower_slab_vis" class="visual" type="box"
+              pos="-0.012 -0.223 -0.016" size="0.023 0.235 0.218"
+              material="fridge_enamel_white"/>
+        <geom name="door_lower_slab_col" class="collision" type="box"
+              pos="-0.012 -0.223 -0.016" size="0.023 0.235 0.218" mass="1.75"
+              rgba="0.95 0.55 0.15 0.45"/>
+
+        <!-- Magnetic rubber gasket trim on door back perimeter (visual) -->
+        <geom name="door_gasket_vis" class="visual" type="box"
+              pos="-0.037 -0.223 -0.006" size="0.003 0.224 0.218"
+              material="fridge_gasket_grey"/>
+
+        <!--
+          TOP RECESSED POCKET HANDLE (z_world: 0.452 -> 0.492, z_local: +0.202 -> +0.242):
+          Hollow upward-facing U-channel so an SO-101 finger drops cleanly inside
+          and hooks behind the front catch lip!
+            - Pocket floor:      z_local in [+0.202, +0.210] (z_world: 0.452 -> 0.460)
+            - Pocket slot open:  x_local in [-0.026, +0.001] (27 mm wide, z_world: 0.460 -> 0.492)
+            - Front catch lip:   x_local in [+0.001, +0.011] (10 mm thick, z_world: 0.460 -> 0.492)
+            - Inner back lip:    x_local in [-0.035, -0.026] (low, z_world: 0.460 -> 0.474 so gripper enters easily)
+            - Hinge-side solid cap (y_local in [-0.060, +0.012]) where hinge pin enters
+            - Left end wall (y_local in [-0.458, -0.444]) closing the pocket edge
+        -->
+        <!-- Pocket floor -->
+        <geom name="door_pocket_floor_vis" class="visual" type="box"
+              pos="-0.012 -0.223 0.206" size="0.023 0.235 0.004"
+              material="fridge_handle_trim"/>
+        <geom name="door_pocket_floor_col" class="collision" type="box"
+              pos="-0.012 -0.223 0.206" size="0.023 0.235 0.004" mass="0.06"
+              condim="4" friction="1.1 0.03 0.002" rgba="0.90 0.80 0.15 0.55"/>
+
+        <!-- Front catch lip (the vertical rim hooked by the SO-101 jaw) -->
+        <geom name="door_pocket_front_lip_vis" class="visual" type="box"
+              pos="0.006 -0.252 0.226" size="0.005 0.206 0.016"
+              material="fridge_enamel_white"/>
+        <geom name="door_pocket_front_lip_col" class="collision" type="box"
+              pos="0.006 -0.252 0.226" size="0.005 0.206 0.016" mass="0.09"
+              condim="4" friction="1.35 0.04 0.002" rgba="0.90 0.80 0.15 0.65"/>
+
+        <!-- Inner low rear wall of pocket (leaves top wide open for finger entry) -->
+        <geom name="door_pocket_rear_lip_vis" class="visual" type="box"
+              pos="-0.0305 -0.252 0.217" size="0.0045 0.194 0.007"
+              material="fridge_handle_trim"/>
+        <geom name="door_pocket_rear_lip_col" class="collision" type="box"
+              pos="-0.0305 -0.252 0.217" size="0.0045 0.194 0.007" mass="0.04"
+              rgba="0.95 0.55 0.15 0.50"/>
+
+        <!-- Left side end cap of pocket (-Y edge) -->
+        <geom name="door_pocket_left_cap_vis" class="visual" type="box"
+              pos="-0.012 -0.451 0.226" size="0.023 0.007 0.016"
+              material="fridge_handle_trim"/>
+        <geom name="door_pocket_left_cap_col" class="collision" type="box"
+              pos="-0.012 -0.451 0.226" size="0.023 0.007 0.016" mass="0.02"
+              rgba="0.95 0.55 0.15 0.50"/>
+
+        <!-- Right hinge-side top cap (+Y edge near hinge) -->
+        <geom name="door_pocket_right_cap_vis" class="visual" type="box"
+              pos="-0.012 -0.024 0.226" size="0.023 0.036 0.016"
+              material="fridge_handle_trim"/>
+        <geom name="door_pocket_right_cap_col" class="collision" type="box"
+              pos="-0.012 -0.024 0.226" size="0.023 0.036 0.016" mass="0.05"
+              rgba="0.95 0.55 0.15 0.50"/>
+
+        <!-- Semantic pocket target site: maximum-leverage hook point near left side (-Y) -->
+        <!-- World pos when closed: (0.202, -0.146, 0.476) -> lever arm = 0.370 m from hinge! -->
+        <site name="door_handle_pocket_site" group="4" type="box"
+              pos="-0.012 -0.370 0.226" size="0.012 0.055 0.014"
+              rgba="0.95 0.25 0.25 0.40"/>
+      </body>
+    </body>
+  </worldbody>
+
+  <contact>
+    <exclude name="fridge_carcass_door_exclude"
+             body1="mini_fridge" body2="fridge_door"/>
+  </contact>
+
+  <sensor>
+    <jointpos name="door_hinge_pos" joint="door_hinge"/>
+    <jointvel name="door_hinge_vel" joint="door_hinge"/>
+  </sensor>
+</mujoco>

@@ -1,0 +1,183 @@
+<mujoco model="cabinet_drawer">
+  <!--
+    Heavy home storage cabinet with an articulated sliding top drawer and a
+    horizontal U-bar handle designed for physical rigid-body grasping and
+    whole-body mobile manipulation.
+    Canonical frame (UP_POSZ_FORWARD_POSX_RIGHT_NEGY):
+      +Z up (base flush at z=0.000), +X front (drawer pulls out toward +X),
+      +Y left, -Y right.
+    Root body has zero transform and no freejoint (mount via MjSpec.attach).
+  -->
+  <compiler angle="radian" autolimits="true"/>
+
+  <default>
+    <default class="cabinet_drawer">
+      <default class="visual">
+        <geom group="2" contype="0" conaffinity="0" density="0" mass="0"/>
+      </default>
+      <default class="collision">
+        <geom group="3" contype="1" conaffinity="1" condim="4"
+              friction="0.8 0.02 0.002" solref="0.005 1"
+              solimp="0.95 0.99 0.001" rgba="0.20 0.75 0.35 0.45"/>
+      </default>
+    </default>
+  </default>
+
+  <asset>
+    <material name="cabinet_oak" rgba="0.62 0.45 0.30 1.0"
+              roughness="0.68" metallic="0.0"/>
+    <material name="cabinet_walnut" rgba="0.40 0.28 0.20 1.0"
+              roughness="0.62" metallic="0.0"/>
+    <material name="drawer_front_cream" rgba="0.88 0.85 0.79 1.0"
+              roughness="0.55" metallic="0.0"/>
+    <material name="handle_brushed_steel" rgba="0.24 0.26 0.30 1.0"
+              roughness="0.32" metallic="0.85"/>
+  </asset>
+
+  <worldbody>
+    <!-- Root cabinet carcass: 0.46 m (X) x 0.52 m (Y) x 0.72 m (Z) -->
+    <body name="cabinet_drawer" childclass="cabinet_drawer">
+      <!-- Cabinet lower solid base / plinth (z: 0.00 -> 0.44) -->
+      <geom name="cabinet_lower_body_vis" class="visual" type="box"
+            pos="0.0 0.0 0.22" size="0.23 0.26 0.22" material="cabinet_oak"/>
+      <geom name="cabinet_lower_body_col" class="collision" type="box"
+            pos="0.0 0.0 0.22" size="0.23 0.26 0.22" mass="13.5"
+            rgba="0.20 0.75 0.35 0.45"/>
+
+      <!-- Decorative lower cupboard panel & plinth trim (visual) -->
+      <geom name="cabinet_lower_panel_vis" class="visual" type="box"
+            pos="0.232 0.0 0.23" size="0.004 0.225 0.175"
+            material="drawer_front_cream"/>
+      <geom name="cabinet_plinth_trim_vis" class="visual" type="box"
+            pos="0.231 0.0 0.025" size="0.003 0.255 0.025"
+            material="cabinet_walnut"/>
+
+      <!-- Upper drawer cavity walls (hollow interior for drawer z: 0.44 -> 0.69) -->
+      <!-- Top tabletop slab (z: 0.69 -> 0.72) -->
+      <geom name="cabinet_top_slab_vis" class="visual" type="box"
+            pos="0.0 0.0 0.705" size="0.235 0.265 0.015"
+            material="cabinet_walnut"/>
+      <geom name="cabinet_top_slab_col" class="collision" type="box"
+            pos="0.0 0.0 0.705" size="0.235 0.265 0.015" mass="3.2"
+            rgba="0.25 0.55 0.90 0.45"/>
+
+      <!-- Back wall (x: -0.23 -> -0.21, z: 0.44 -> 0.69) -->
+      <geom name="cabinet_back_wall_vis" class="visual" type="box"
+            pos="-0.22 0.0 0.565" size="0.01 0.26 0.125"
+            material="cabinet_oak"/>
+      <geom name="cabinet_back_wall_col" class="collision" type="box"
+            pos="-0.22 0.0 0.565" size="0.01 0.26 0.125" mass="1.8"
+            rgba="0.25 0.55 0.90 0.45"/>
+
+      <!-- Left side wall (y: +0.24 -> +0.26, z: 0.44 -> 0.69) -->
+      <geom name="cabinet_left_wall_vis" class="visual" type="box"
+            pos="0.01 0.25 0.565" size="0.22 0.01 0.125"
+            material="cabinet_oak"/>
+      <geom name="cabinet_left_wall_col" class="collision" type="box"
+            pos="0.01 0.25 0.565" size="0.22 0.01 0.125" mass="1.75"
+            rgba="0.25 0.55 0.90 0.45"/>
+
+      <!-- Right side wall (y: -0.26 -> -0.24, z: 0.44 -> 0.69) -->
+      <geom name="cabinet_right_wall_vis" class="visual" type="box"
+            pos="0.01 -0.25 0.565" size="0.22 0.01 0.125"
+            material="cabinet_oak"/>
+      <geom name="cabinet_right_wall_col" class="collision" type="box"
+            pos="0.01 -0.25 0.565" size="0.22 0.01 0.125" mass="1.75"
+            rgba="0.25 0.55 0.90 0.45"/>
+
+      <!-- Affordance site marking drawer opening pocket -->
+      <site name="cabinet_drawer_cavity_site" group="4" type="box"
+            pos="0.01 0.0 0.565" size="0.20 0.23 0.115"
+            rgba="0.15 0.80 0.85 0.25"/>
+
+      <!-- Articulated top drawer sliding along +X -->
+      <body name="drawer" pos="0.0 0.0 0.0">
+        <joint name="drawer_slide" type="slide" axis="1 0 0"
+               range="0.0 0.34" limited="true"
+               damping="14.0" frictionloss="16.0" armature="0.05"
+               solreflimit="0.005 1"/>
+
+        <!-- Drawer bottom board (z: 0.455 -> 0.470, x: -0.195 -> +0.215, y: -0.225 -> +0.225) -->
+        <geom name="drawer_bottom_vis" class="visual" type="box"
+              pos="0.01 0.0 0.4625" size="0.205 0.225 0.0075"
+              material="cabinet_oak"/>
+        <geom name="drawer_bottom_col" class="collision" type="box"
+              pos="0.01 0.0 0.4625" size="0.205 0.225 0.0075" mass="2.4"
+              rgba="0.95 0.55 0.15 0.45"/>
+
+        <!-- Drawer front face plate (x: +0.215 -> +0.235, z: 0.45 -> 0.675) -->
+        <geom name="drawer_front_vis" class="visual" type="box"
+              pos="0.225 0.0 0.5625" size="0.01 0.232 0.1125"
+              material="drawer_front_cream"/>
+        <geom name="drawer_front_col" class="collision" type="box"
+              pos="0.225 0.0 0.5625" size="0.01 0.232 0.1125" mass="0.85"
+              rgba="0.95 0.55 0.15 0.50"/>
+
+        <!-- Drawer back wall (x: -0.195 -> -0.180, z: 0.47 -> 0.63) -->
+        <geom name="drawer_back_vis" class="visual" type="box"
+              pos="-0.1875 0.0 0.55" size="0.0075 0.215 0.08"
+              material="cabinet_oak"/>
+        <geom name="drawer_back_col" class="collision" type="box"
+              pos="-0.1875 0.0 0.55" size="0.0075 0.215 0.08" mass="0.45"
+              rgba="0.95 0.55 0.15 0.45"/>
+
+        <!-- Drawer left wall (y: +0.215 -> +0.228, z: 0.47 -> 0.63) -->
+        <geom name="drawer_left_wall_vis" class="visual" type="box"
+              pos="0.015 0.2215 0.55" size="0.195 0.0065 0.08"
+              material="cabinet_oak"/>
+        <geom name="drawer_left_wall_col" class="collision" type="box"
+              pos="0.015 0.2215 0.55" size="0.195 0.0065 0.08" mass="0.35"
+              rgba="0.95 0.55 0.15 0.45"/>
+
+        <!-- Drawer right wall (y: -0.228 -> -0.215, z: 0.47 -> 0.63) -->
+        <geom name="drawer_right_wall_vis" class="visual" type="box"
+              pos="0.015 -0.2215 0.55" size="0.195 0.0065 0.08"
+              material="cabinet_oak"/>
+        <geom name="drawer_right_wall_col" class="collision" type="box"
+              pos="0.015 -0.2215 0.55" size="0.195 0.0065 0.08" mass="0.35"
+              rgba="0.95 0.55 0.15 0.45"/>
+
+        <!-- Unobstructed U-shaped pull handle (clearance behind bar = 44 mm) -->
+        <!-- Left standoff post: x from 0.235 to 0.288 at y = +0.072, z = 0.5625 -->
+        <geom name="drawer_handle_post_left_vis" class="visual" type="cylinder"
+              fromto="0.235 0.072 0.5625 0.288 0.072 0.5625" size="0.008"
+              material="handle_brushed_steel"/>
+        <geom name="drawer_handle_post_left_col" class="collision" type="capsule"
+              fromto="0.238 0.072 0.5625 0.286 0.072 0.5625" size="0.008"
+              mass="0.03" rgba="0.90 0.80 0.15 0.55"/>
+
+        <!-- Right standoff post: x from 0.235 to 0.288 at y = -0.072, z = 0.5625 -->
+        <geom name="drawer_handle_post_right_vis" class="visual" type="cylinder"
+              fromto="0.235 -0.072 0.5625 0.288 -0.072 0.5625" size="0.008"
+              material="handle_brushed_steel"/>
+        <geom name="drawer_handle_post_right_col" class="collision" type="capsule"
+              fromto="0.238 -0.072 0.5625 0.286 -0.072 0.5625" size="0.008"
+              mass="0.03" rgba="0.90 0.80 0.15 0.55"/>
+
+        <!-- Horizontal cylindrical grip bar (diameter 18 mm, span 160 mm) -->
+        <geom name="drawer_handle_bar_vis" class="visual" type="capsule"
+              fromto="0.288 -0.076 0.5625 0.288 0.076 0.5625" size="0.009"
+              material="handle_brushed_steel"/>
+        <geom name="drawer_handle_bar_col" class="collision" type="capsule"
+              fromto="0.288 -0.072 0.5625 0.288 0.072 0.5625" size="0.009"
+              mass="0.04" condim="4" friction="1.4 0.04 0.002"
+              rgba="0.90 0.80 0.15 0.60"/>
+
+        <!-- Semantic handle grasp site (+X outward along pull direction) -->
+        <site name="drawer_handle_grasp_site" group="4" type="box"
+              pos="0.288 0.0 0.5625" size="0.012 0.045 0.012"
+              rgba="0.95 0.25 0.25 0.35"/>
+      </body>
+    </body>
+  </worldbody>
+
+  <contact>
+    <exclude name="cabinet_drawer_slide_exclude"
+             body1="cabinet_drawer" body2="drawer"/>
+  </contact>
+
+  <sensor>
+    <jointpos name="drawer_slide_pos" joint="drawer_slide"/>
+    <jointvel name="drawer_slide_vel" joint="drawer_slide"/>
+  </sensor>
+</mujoco>
